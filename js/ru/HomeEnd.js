@@ -194,7 +194,7 @@ export const T = (v, html, svg, nothing) => html`
 <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 14px; border-top: 1px solid rgba(23,23,26,0.12)"><div style="display: flex; flex-wrap: wrap; gap: 6px"><span style="display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px 6px 8px; border-radius: 999px; background: rgba(255,255,255,0.85); font-size: 14px; font-weight: 600"><span style="width: 10px; height: 10px; border-radius: 50%; background: #ff9f7a"></span>Continuum</span><span style="display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px 6px 8px; border-radius: 999px; background: rgba(255,255,255,0.85); font-size: 14px; font-weight: 600"><span style="width: 10px; height: 10px; border-radius: 50%; background: #6a4cff"></span>Prisma</span></div><a href="#contact" class="xp-cta sm"><span class="xp-cta-i" aria-hidden="true"></span>Обсудить похожую задачу</a></div>
 </div></div>` : nothing}</div>
 </div>
-</div></div>
+</div>
 </section>
 
 <section id="people" style="position: relative; max-width: 1280px; margin: 0 auto; padding: 88px 24px; box-sizing: border-box">
