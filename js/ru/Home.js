@@ -150,7 +150,8 @@ ${(v?.["bS1"]) ? html`<label style="display: flex; flex-direction: column; gap: 
 <button type="button" @click=${v?.["bSend"]} class="xp-cta sm" style="align-self: flex-end"><span class="xp-cta-i" aria-hidden="true"></span>Отправить</button>` : nothing}
 ${(v?.["bS2"]) ? html`<div style="align-self: flex-end; max-width: 86%; padding: 12px 14px; border-radius: 18px 18px 6px 18px; background: #17171a; color: #f7f6f2; font-size: 15px; line-height: 1.45; white-space: pre-line; animation: xpMsgIn 0.4s ease both">${v?.["bMail"]}</div>
 <div style="align-self: flex-start; max-width: 86%; padding: 12px 14px; border-radius: 18px 18px 18px 6px; background: #ffffff; box-shadow: 0 6px 16px rgba(23,23,26,0.06); font-size: 15px; line-height: 1.45; color: #17171a; animation: xpMsgIn 0.4s ease both">Спасибо! Соберём подходящих людей и ответим в течение дня.</div>
-<div style="align-self: center; margin-top: 6px; font-size: 13px; color: #5e5e66; text-align: center">Удобнее письмом? <a href="mailto:hello@xp.productions" style="color: inherit">hello@xp.productions</a></div>` : nothing}
+<div style="align-self: center; margin-top: 6px; font-size: 13px; color: #5e5e66; text-align: center">Удобнее письмом? <a href="mailto:hello@xp.productions" style="color: inherit">hello@xp.productions</a></div>
+<div style="display: ${v?.["bFailD"]}; align-self: center; font-size: 13px; color: #c2410c; text-align: center">Похоже, сообщение не дошло — напишите на почту выше.</div>` : nothing}
 </div></div>` : nothing}
 <button type="button" @click=${v?.["bToggle"]} aria-label="Обсудить задачу" class="xp-cta xp-bubtg" style="padding: 8px 20px 8px 8px; gap: 12px; font-size: 15px"><span aria-hidden="true" style="width: 38px; height: 38px; border-radius: 50%; background: radial-gradient(circle at 32% 30%, #ffffff 0, rgba(255,255,255,0) 30%), conic-gradient(from 200deg, #ff9f7a, #e2b85c, #b9f04a, #2a8fb8, #6a4cff, #b79cff, #ff6b4a, #ff9f7a); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.6); animation: xpBreath 4.5s ease-in-out infinite"></span><span class="xp-bubl">${v?.["bLabel"]}</span></button>
 </div>
@@ -498,7 +499,9 @@ class Component extends DCLogic {
     v.bMailTyped = (e) => { this.bMailDraft = (e && e.target && e.target.value) || ''; };
     for (let i = 0; i < BT.length; i++) v['bq' + i] = () => { const d = (this.bDraft || '').trim(); this.setState({ bs: 1, bu: BT[i] + (d ? '\n' + d : '') }); };
     v.bNext = () => { const d = (this.bDraft || '').trim(); if (d) this.setState({ bs: 1, bu: d }); };
-    v.bSend = () => { const m = (this.bMailDraft || '').trim(); if (m) this.setState({ bs: 2, bm: m }); };
+    v.bSend = () => { const m = (this.bMailDraft || '').trim(); if (!m) return; this.setState({ bs: 2, bm: m, bFail: false });
+      if (typeof window !== 'undefined' && window.xpSend) window.xpSend({ source: 'bubble', lang: document.documentElement.lang || '', page: location.href, contact: m, message: this.state.bu || '' }).catch(() => this.setState({ bFail: true })); };
+    v.bFailD = s.bFail ? 'block' : 'none';
     v.bAsk = (i) => () => this.setState({ bo: true, bs: 1, bu: BT[i] });
     v.detT = detT; v.detX = detX;
     { const mo = s.menu ?? !!this.props.menuOpen; v.menuE = mo ? 'true' : 'false'; v.mO = mo ? 1 : 0; v.mPe = mo ? 'auto' : 'none'; v.mY = mo ? '0px' : '-12px';
