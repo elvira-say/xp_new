@@ -5,7 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>XP — экосистема студий стратегического развития и дизайна опыта</title>
 <meta name="description" content="Исследуем, проектируем и воплощаем — для бизнеса, науки, городов и экспертов.">
-<link rel="icon" type="image/png" href="./assets/b22929be23902a0c539c3a37203d2408.png">
+<link rel="icon" type="image/png" href="./assets/favicon.png">
+<link rel="modulepreload" href="./runtime.js">
+<link rel="modulepreload" href="./vendor/lit-html.js">
+<link rel="modulepreload" href="./js/ru/Home.js">
+<link rel="modulepreload" href="./js/ru/Field.js">
+<link rel="modulepreload" href="./js/ru/HomeEnd.js">
 <link rel="alternate" hreflang="ru" href="./">
 <link rel="alternate" hreflang="en" href="./en/">
 
@@ -198,7 +203,7 @@ button,input,textarea{font-family:inherit}
 .xp-miw.off .xp-mi-goo{opacity:0;transform:translateY(-18px) scale(.6)}
 .xp-miw .xp-mi-line:nth-of-type(3) .xp-mi-goo{transition-delay:.22s}.xp-miw .xp-mi-line:nth-of-type(4) .xp-mi-goo{transition-delay:.44s}
 .xp-logo{position:relative;max-width:1100px;margin:0 auto}
-.xp-logo::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(105deg,rgba(255,255,255,0) 35%,rgba(255,255,255,0.9) 48%,rgba(232,224,255,0.8) 52%,rgba(255,255,255,0) 65%) no-repeat;background-size:250% 100%;background-position:120% 0;-webkit-mask:url(./assets/b22929be23902a0c539c3a37203d2408.png) top center/100% auto no-repeat;mask:url(./assets/b22929be23902a0c539c3a37203d2408.png) top center/100% auto no-repeat}
+.xp-logo::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(105deg,rgba(255,255,255,0) 35%,rgba(255,255,255,0.9) 48%,rgba(232,224,255,0.8) 52%,rgba(255,255,255,0) 65%) no-repeat;background-size:250% 100%;background-position:120% 0;-webkit-mask:url(./assets/b22929be23902a0c539c3a37203d2408.webp) top center/100% auto no-repeat;mask:url(./assets/b22929be23902a0c539c3a37203d2408.webp) top center/100% auto no-repeat}
 .xp-logo.shine::after{animation:xpShine 1.8s cubic-bezier(.45,0,.2,1) .2s both}
 @keyframes xpShine{0%{opacity:1;background-position:120% 0}100%{opacity:1;background-position:-20% 0}}
 .xp-cta.hit{box-shadow:inset 0 1px 0 rgba(255,255,255,0.9),0 0 0 7px rgba(124,92,255,0.16),0 12px 30px rgba(124,92,255,0.24)!important;border-color:rgba(124,92,255,0.4)!important}
@@ -253,6 +258,8 @@ footer>div:nth-child(2){height:120px!important;margin-top:36px!important}
 .xp-cfil{-webkit-overflow-scrolling:touch}
 @media (max-width:860px){.xp-ccol{position:static!important}}
 @media (max-width:600px){.xp-cfil{flex-wrap:nowrap!important;overflow-x:auto;margin-left:-18px;margin-right:-18px;padding:0 18px 4px;scrollbar-width:none}.xp-cfil::-webkit-scrollbar{display:none}.xp-ccol>div{min-height:0!important}}
+.xp-cmob{display:none}.xp-ccar::-webkit-scrollbar{display:none}
+@media (max-width:600px){.xp-cmob{display:block}.xp-csplit{display:none!important}}
 </style>
 
 
@@ -278,7 +285,10 @@ import * as Home from './js/ru/Home.js';
 import * as End from './js/ru/HomeEnd.js';
 defineChild('dc-field', Field.C, Field.T);
 mount(Home.C, Home.T, document.getElementById('xp-part1'), {});
-mount(End.C, End.T, document.getElementById('xp-part2'), {});
+// the second half mounts right after the first screen is painted, so the page shows up sooner on phones
+const mountEnd = () => mount(End.C, End.T, document.getElementById('xp-part2'), {});
+if (location.hash && location.hash.length > 1 && !document.getElementById(location.hash.slice(1))) { mountEnd(); setTimeout(() => { const t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }, 400); }
+else requestAnimationFrame(() => setTimeout(mountEnd, 60));
 </script>
 </body>
 </html>

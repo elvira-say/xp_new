@@ -41,12 +41,16 @@ class Component extends DCLogic {
   preset() { const P = this.presets(); return P[this.props.preset] || P.xp; }
   rgb(h) { return [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255]; }
   componentDidMount() { this.tries = 0; this.boot(); }
-  componentWillUnmount() { this.dead = true; cancelAnimationFrame(this.raf); if (this.io) this.io.disconnect(); }
+  componentWillUnmount() { this.dead = true; cancelAnimationFrame(this.raf); if (this.io) this.io.disconnect(); if (this.lio) this.lio.disconnect(); }
   boot() {
     if (this.dead) return;
     const c = document.getElementById(this.uid);
     if (!c) { if (this.tries++ < 120) this.raf = requestAnimationFrame(() => this.boot()); return; }
-    this.init(c);
+    // start WebGL only when the field comes near the screen: saves shader work on phones
+    if (window.IntersectionObserver) {
+      this.lio = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting) && this.lio) { this.lio.disconnect(); this.lio = null; if (!this.dead) this.init(c); } }, { rootMargin: '300px 0px' });
+      this.lio.observe(c);
+    } else this.init(c);
   }
   init(c) {
     const g = c.getContext('webgl', { antialias: false });
@@ -142,14 +146,18 @@ class Component extends DCLogic {
       this.io.observe(c);
     }
     const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const mob = !!(window.matchMedia && (window.matchMedia('(max-width: 600px)').matches || window.matchMedia('(pointer: coarse)').matches));
+    let fc = 0;
     let clock = 0, last = performance.now();
     const frame = (now) => {
       if (this.dead) return;
       const dt = Math.min((now - last) / 1000, 0.1); last = now;
       const sp = parseFloat(this.props.speed ?? 1);
       if (!reduce) clock += dt * 0.12 * (isNaN(sp) ? 1 : sp);
-      if (this.vis) {
-        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      fc++;
+      if (this.vis && !(mob && (fc & 1))) {
+        const dpr = Math.min(window.devicePixelRatio || 1, mob ? 1 : 1.5);
+        const ddt = Math.min((now - (this.lastDraw || now)) / 1000 || dt, 0.1); this.lastDraw = now;
         const w = Math.max(1, Math.floor(c.clientWidth * dpr)), hh = Math.max(1, Math.floor(c.clientHeight * dpr));
         if (c.width !== w || c.height !== hh) { c.width = w; c.height = hh; }
         const p = this.preset();
@@ -177,7 +185,7 @@ class Component extends DCLogic {
           this.fTgt = [0, 1, 2, 3, 4, 5, 6].map((i) => (isNaN(tgt[i]) ? 0.6 : tgt[i]));
         }
         if (!this.fCur) this.fCur = this.fTgt.slice();
-        for (let i = 0; i < 7; i++) this.fCur[i] += (this.fTgt[i] - this.fCur[i]) * Math.min(1, dt * 2.5);
+        for (let i = 0; i < 7; i++) this.fCur[i] += (this.fTgt[i] - this.fCur[i]) * Math.min(1, ddt * 2.5);
         g.uniform4f(U.uFa, this.fCur[0], this.fCur[1], this.fCur[2], this.fCur[3]);
         g.uniform3f(U.uFb, this.fCur[4], this.fCur[5], this.fCur[6]);
         const nds = String(this.props.nodes || '');
@@ -187,7 +195,7 @@ class Component extends DCLogic {
           this.nTgt = [0, 1, 2, 3, 4, 5, 6].map((i) => { const q = (parts[i] || '').split(',').map(Number); const a = (-90 + i * 360 / 7) * Math.PI / 180; return q.length === 4 && !q.some(isNaN) ? q : [0.3 * Math.cos(a), -0.3 * Math.sin(a), 0.08, 0.8]; });
         }
         if (!this.nCur) this.nCur = this.nTgt.map((q) => q.slice());
-        const kk = Math.min(1, dt * 3.2);
+        const kk = Math.min(1, ddt * 3.2);
         const flat = [];
         for (let i = 0; i < 7; i++) { for (let j = 0; j < 4; j++) this.nCur[i][j] += (this.nTgt[i][j] - this.nCur[i][j]) * kk; flat.push(...this.nCur[i]); }
         if (U.uNd) g.uniform4fv(U.uNd, new Float32Array(flat));
